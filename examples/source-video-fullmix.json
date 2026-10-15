@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "source": {
+    "video": "https://example.invalid/actual-seedance-video.mp4",
+    "video_url": "https://example.invalid/actual-seedance-video.mp4"
+  },
+  "timing_verified": false,
+  "speech": [
+    {
+      "id": "speaker-1-line-1",
+      "speaker_id": "speaker-1",
+      "language": "vi",
+      "kind": "dialogue",
+      "start": 2.8,
+      "end": 4.6,
+      "text": "Cậu giữ bánh xe giúp mình nhé?",
+      "acting": {
+        "intent": "Ask a friend to steady the wheel.",
+        "style": "Light and spontaneous, matching the visible expression."
+      }
+    }
+  ],
+  "soundtrack": {"mode": "original"},
+  "audio_routing": {
+    "strategy": "source_video_fullmix",
+    "scope": "utterance",
+    "policy": "rebuild_allowed",
+    "allow_voice_reperformance": true,
+    "scene_brief": "Tool taps and street ambience continue under speech."
+  },
+  "check_spoken_text": true,
+  "text_mismatch_policy": "review",
+  "max_attempts": 2,
+  "request_budget": {
+    "ledger": "../runs/customer-order/request-budget.json",
+    "max_posts": 4
+  }
+}

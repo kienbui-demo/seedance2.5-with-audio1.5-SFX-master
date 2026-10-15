@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seedance Vietnamese Audio"
+  short_description: "Improve Vietnamese speech and scene audio in Seedance"
+  default_prompt: "Use $seedance-vietnamese-audio to create or improve this Seedance video with natural Vietnamese speech and scene-matched sound while preserving the requested visuals."

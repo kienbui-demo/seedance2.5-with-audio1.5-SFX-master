@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": {"video": "/path/to/seedance-video.mp4"},
+  "timing_verified": false,
+  "speech": [
+    {
+      "id": "narrator-1",
+      "speaker_id": "narrator",
+      "kind": "voiceover",
+      "language": "vi",
+      "conditioning": "text",
+      "timing_mode": "window",
+      "start": 1,
+      "end": 9,
+      "text": "Theo con đường nhỏ ven sông, chúng ta đi qua hàng cây rồi dừng lại bên chiếc cầu gỗ."
+    }
+  ],
+  "soundtrack": {"mode": "original", "source_has_target_speech": false},
+  "check_spoken_text": true,
+  "request_budget": {"ledger": "../runs/order-voiceover-demo/request-budget.json", "max_posts": 6},
+  "max_attempts": 2
+}

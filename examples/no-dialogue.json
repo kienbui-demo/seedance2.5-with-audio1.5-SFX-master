@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "seedance": {
+    "content": [
+      {
+        "type": "text",
+        "text": "A cinematic 8-second macro video of rain falling on tropical leaves. Slow camera movement, detailed water droplets, rain and wind ambience, delicate instrumental music. No speech or singing."
+      }
+    ],
+    "generate_audio": true,
+    "duration": 8,
+    "ratio": "16:9",
+    "resolution": "720p"
+  },
+  "speech": [],
+  "soundtrack": {"mode": "original"},
+  "max_attempts": 2
+}

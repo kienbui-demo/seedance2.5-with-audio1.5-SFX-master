@@ -1,0 +1,14 @@
+{
+  "model": "dreamina-seedance-2-5-260628",
+  "content": [
+    {
+      "type": "text",
+      "text": "A cinematic 10-second video. A young presenter walks through a lively Vietnamese market, turns to the camera and says in Vietnamese: {Hôm nay, mình cùng khám phá những món ngon ở đây nhé!} Natural gestures and lip movements. Tracking camera, warm morning light. Preserve market ambience, footsteps and a quiet upbeat instrumental background. End on a close-up of fresh fruit. No subtitles."
+    }
+  ],
+  "generate_audio": true,
+  "duration": 10,
+  "ratio": "16:9",
+  "resolution": "720p",
+  "watermark": false
+}

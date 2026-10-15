@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "source": {
+    "video": "../runs/native/source-1.mp4"
+  },
+  "timing_verified": false,
+  "speech": [
+    {
+      "id": "presenter-1",
+      "speaker_id": "presenter",
+      "language": "vi",
+      "kind": "dialogue",
+      "start": 1.0,
+      "end": 5.0,
+      "text": "Hôm nay, mình cùng khám phá những món ngon ở đây nhé!",
+      "delivery": "Giọng nữ tiếng Việt tự nhiên, vui vẻ, như đang dẫn bạn đi tham quan."
+    }
+  ],
+  "soundtrack": {
+    "mode": "separate",
+    "protected_vocal_overlap": false
+  },
+  "max_attempts": 2
+}

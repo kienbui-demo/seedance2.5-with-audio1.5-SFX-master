@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "source": {"video": "https://media.example.com/scene.mp4"},
+  "timing_verified": false,
+  "speech": [
+    {
+      "id": "a-1", "speaker_id": "A", "kind": "dialogue", "start": 1.2, "end": 3.0,
+      "text": "Bạn đã sẵn sàng chưa?", "voice_url": "https://media.example.com/voice-a.wav"
+    },
+    {
+      "id": "b-1", "speaker_id": "B", "kind": "offscreen", "start": 2.8, "end": 4.8,
+      "text": "Mình sẵn sàng rồi!", "voice_url": "https://media.example.com/voice-b.wav"
+    }
+  ],
+  "soundtrack": {
+    "mode": "supplied",
+    "tracks": [
+      {"path": "https://media.example.com/music.wav", "gain_db": -8},
+      {"path": "https://media.example.com/ambience-sfx.wav"},
+      {"path": "https://media.example.com/protected-foreign-speech-and-laughter.wav"}
+    ]
+  },
+  "max_attempts": 2
+}

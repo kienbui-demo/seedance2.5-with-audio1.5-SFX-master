@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "voice_master": {
+    "duration": 12,
+    "utterances": [
+      {
+        "id": "woman-1",
+        "speaker_id": "woman",
+        "kind": "dialogue",
+        "text": "Cậu mang theo ô chưa?",
+        "start": 1,
+        "delivery": "Giọng nữ trưởng thành, tiếng Việt miền Bắc, hỏi thân thiện. Đọc nguyên văn, rõ từng từ và thanh điệu."
+      },
+      {
+        "id": "man-1",
+        "speaker_id": "man",
+        "kind": "dialogue",
+        "text": "Rồi, chiều nay có thể mưa đấy.",
+        "start": 4,
+        "delivery": "Giọng nam trưởng thành, tiếng Việt miền Bắc, trả lời tự nhiên. Đọc nguyên văn, rõ từng từ và thanh điệu."
+      }
+    ]
+  },
+  "check_spoken_text": true,
+  "request_budget": {
+    "ledger": "../runs/customer-order-demo/request-budget.json",
+    "max_posts": 14
+  },
+  "max_attempts": 2
+}
