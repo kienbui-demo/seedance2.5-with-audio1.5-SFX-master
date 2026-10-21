@@ -47,11 +47,17 @@ requires bit-identical music/SFX or protected overlapping voices in the original
    speech windows where reliable; acting intent; music, ambience, and event cues;
    and preservation constraints. Source ASR locates and diagnoses speech, but
    never replaces the authoritative script.
-2. First Audio 1.5 request: original video URL with
-   `role=reference_video` and a concise prompt compiled from the manifest.
+2. Before the first Audio 1.5 request, compile the prompt draft from the manifest,
+   run the bundled [SeedAudio prompt optimizer](seedaudio-prompt-optimizer/SKILL.md),
+   and save the attempt-specific handoff. The runner checks its source hash,
+   script, speaker mapping and measured windows before any paid request. Send the
+   original video URL with `role=reference_video` and the optimized prompt.
    Request one continuous soundtrack containing all authorized speech, music,
    ambience, and SFX. Do not add voice references by default. The source supplies
    natural acting and sound context; quoted text controls words and lexical tones.
+   Write the `scene_brief` as an audible sequence of continuous beds and
+   action-tied effects using [sound-prompt design](sound-prompt-design.md),
+   respecting any requested stop or silence.
 3. Verify exact output bytes with blind Seed ASR 2.0 when speech exists, compare
    speaker order and source/target word windows, confirm video packets unchanged,
    and review timbre, lexical tones, lip sync, music/SFX continuity and scene
@@ -61,7 +67,8 @@ requires bit-identical music/SFX or protected overlapping voices in the original
    reference for timbre, or a brief correction of the observed lexical error.
    If preservation constraints were violated, switch to minimal/layered repair
    instead of another full soundtrack. Keep every candidate and its failure
-   evidence; never silently promote the second take.
+   evidence; never silently promote the second take. Re-run the optimizer on a
+   draft containing the exact retry note and save the next attempt's handoff.
 
 The routed runner offers `audio_routing.strategy=source_video_fullmix` as
 the chosen full-soundtrack route. It accepts the original audible video, exact

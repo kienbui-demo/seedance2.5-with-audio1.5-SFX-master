@@ -9,7 +9,7 @@ from .config import Config, UserError
 from .jobs import load_job, seedance_payload
 from .media import check_tools, file_hash
 from .pipeline import Pipeline, recover, review, run_lock, write_json, load_reviewed_voice_master
-from . import rhythm, content_timing
+from . import rhythm, content_timing, sound_prompt
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,6 +19,10 @@ def parser():
     p.add_argument("--env", type=Path, default=ROOT / ".env", help="Env file; process environment takes precedence.")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Check tools and key presence without API calls or exposing keys.")
+    draft = sub.add_parser("prompt-draft", help="Print the source prompt and freshness hash for the bundled prompt optimizer; no API calls.")
+    draft.add_argument("--job", type=Path, required=True)
+    draft.add_argument("--duration", type=float, required=True, help="Actual source-video duration from ffprobe, in seconds.")
+    draft.add_argument("--correction", help="Exact retry note, when preparing the next attempt.")
     for name in ("plan", "run"):
         cmd = sub.add_parser(name, help="Validate without API calls." if name == "plan" else "Run/resume the pipeline.")
         cmd.add_argument("--job", type=Path, required=True)
@@ -101,6 +105,16 @@ def main(argv=None):
                       "lite_key_configured":bool(config.analysis_key or config.seedance_key),
                       "upload_adapter_configured": bool(config.upload_command),
                       "live_api_calls": 0}
+        elif args.command == "prompt-draft":
+            job = load_job(args.job)
+            if job.get('audio_routing',{}).get('strategy') != 'source_video_fullmix' or not job.get('speech'):
+                raise UserError('prompt-draft requires a spoken source_video_fullmix job.')
+            if not 0 < args.duration <= 360:
+                raise UserError('Provide the actual source-video duration within the Audio 1.5 generation limit.')
+            result = sound_prompt.optimization_draft(args.duration, job['speech'],
+                job['audio_routing'].get('scene_brief',{}), args.correction)
+            result['handoff'] = 'Read the bundled optimizer SKILL.md and relevant references; optimize source_prompt, then save optimizer_skill, optimizer_version, source_sha256 and optimized_prompt in the run directory.'
+            result['live_api_calls'] = 0
         elif args.command == 'asr':
             audio=args.audio.resolve()
             with run_lock(args.run_dir):
@@ -163,7 +177,8 @@ def main(argv=None):
                 require_experimental_language(job)
                 job_dir, development, stop = args.job.parent, args.development, args.stop_after_video
             with run_lock(args.run_dir):
-                runner = Pipeline(job, config, args.run_dir, job_dir, development)
+                runner = Pipeline(job, config, args.run_dir, job_dir, development,
+                                  production=getattr(args, 'production', False))
                 note = getattr(args, "retry_note", None)
                 if note and len(args.retry_stage) != 1:
                     raise UserError("--retry-note requires exactly one --retry-stage.")

@@ -2,7 +2,7 @@
 
 Requirements: Python 3.10+, `ffmpeg` and `ffprobe`. The runner uses only the Python standard library. Commands below are run from the skill directory; local paths inside jobs are relative to the job JSON directory.
 
-For the selected audible-source-video route, copy [source-video-fullmix.json](../examples/source-video-fullmix.json). Replace its placeholder URL, exact script, speaker IDs, scene brief and observed time windows. Set `timing_verified=true` only after inspecting the actual source. The template deliberately sets it to false so `run` stops before spending Audio credits. Use `plan/run --production` with the shared ledger for a customer order; [source-video routing](source-video-soundtrack-routing.md) explains when to keep native or preserve protected audio instead.
+For the selected audible-source-video route, copy [source-video-fullmix.json](../examples/source-video-fullmix.json). Replace its placeholder URL, exact script, speaker IDs, scene brief and observed time windows. Set `timing_verified=true` only after inspecting the actual source. The template deliberately sets it to false so `run` stops before spending Audio credits. Before each Audio 1.5 fullmix attempt, use `prompt-draft` and the bundled [SeedAudio prompt optimizer](seedaudio-prompt-optimizer/SKILL.md), then save its attempt-specific prompt handoff as described in the [agent runbook](agent-runbook.md). Use `plan/run --production` with the shared ledger for a customer order; [source-video routing](source-video-soundtrack-routing.md) explains when to keep native or preserve protected audio instead.
 
 ## Acting and local rhythm alignment
 

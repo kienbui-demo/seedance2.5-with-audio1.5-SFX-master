@@ -1,5 +1,6 @@
 """Resumable orchestration with bounded paid requests and explicit quality review."""
 import base64
+import copy
 from contextlib import contextmanager
 import hashlib
 import json
@@ -10,7 +11,7 @@ import time
 import uuid
 from urllib.parse import quote, urlparse
 
-from . import api, media, quality, performance, acting, seed_asr
+from . import api, media, quality, performance, acting, seed_asr, sound_prompt
 from .budget import RequestBudget
 from .config import Config, UserError
 from .jobs import seedance_payload, validate_job
@@ -43,10 +44,11 @@ def run_lock(root: Path):
 
 
 class Pipeline:
-    def __init__(self, job: dict, config: Config, root: Path, job_dir: Path, development=False):
+    def __init__(self, job: dict, config: Config, root: Path, job_dir: Path, development=False, production=False):
         self.job = validate_job(job)
         self.config, self.root, self.job_dir = config, root.resolve(), job_dir.resolve()
         self.development = development
+        self.production = production
         self.limit = job.get("max_attempts", 2)
         if self.limit > (config.development_attempts if development else 2):
             raise UserError("Customer runs allow at most two attempts per paid operation. Use --development for experiments.")
@@ -111,6 +113,31 @@ class Pipeline:
     def call(self, operation: str, provider: str, payload: dict):
         if provider not in ('seedance','analysis','audio'):
             raise UserError('Use recognize_audio for Seed ASR tasks; generic generation calls cannot route Speech credentials.')
+        if provider == 'audio' and self.production and operation != 'source-video-fullmix':
+            prior = self.state['operations'].get(operation, {})
+            saved = self.root / f'{operation.replace(":", "-")}-{prior.get("attempts", 0)}.request.json'
+            if prior.get('status') == 'succeeded' and saved.is_file():
+                recorded = json.loads(saved.read_text(encoding='utf-8'))
+                if fingerprint(recorded) == prior.get('request_hash'):
+                    payload = recorded
+            else:
+                texts = [(i, item['text']) for i, item in enumerate(payload.get('content', []))
+                         if item.get('type') == 'text' and isinstance(item.get('text'), str)]
+                if len(texts) != 1:
+                    raise UserError('Audio prompt optimization requires exactly one text instruction.')
+                index, original = texts[0]
+                draft = sound_prompt.generic_draft(original)
+                attempt = prior.get('attempts', 0) + 1 if prior.get('status') == 'retry_ready' else 1
+                stem = f'{operation.replace(":", "-")}-{attempt}'
+                write_json(self.root / f'{stem}.prompt-draft.json', draft)
+                handoff = self.root / f'{stem}.prompt.json'
+                if not handoff.is_file():
+                    raise UserError(f'Optimize {stem}.prompt-draft.json with the bundled skill and save {handoff.name} before Audio 1.5; no paid call was made.')
+                artifact = json.loads(handoff.read_text(encoding='utf-8'))
+                speech = self.job.get('speech', self.job.get('voice_master', {}).get('utterances', []))
+                optimized = sound_prompt.validate_generic_optimization(artifact, draft, operation, speech)
+                payload = copy.deepcopy(payload)
+                payload['content'][index]['text'] = optimized
         signature = fingerprint(payload)
         op = self.state["operations"].get(operation)
         if op and op["status"] == "succeeded":

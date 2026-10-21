@@ -26,7 +26,7 @@
     "scope": "utterance",
     "policy": "rebuild_allowed",
     "allow_voice_reperformance": true,
-    "scene_brief": "Tool taps and street ambience continue under speech."
+    "scene_brief": "Street ambience remains present. Small tool taps follow the visible work on the bicycle and decay naturally. Both stay audible beneath the conversation."
   },
   "check_spoken_text": true,
   "text_mismatch_policy": "review",

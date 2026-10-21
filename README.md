@@ -19,7 +19,7 @@ Fill `.env` with your own `SEEDANCE_API_KEY`, `SEED_AUDIO_API_KEY`, and your acc
 
 Invoke `$seedance-vietnamese-audio` with a new Seedance brief or an existing video. Give exact dialogue with speaker names, scene action, and what music, voices, or effects must stay unchanged. The [human guide](references/human-guide.md) shows request examples and choices. The agent chooses the audio route: keep native sound for an approved no-dialogue video; re-perform a complete soundtrack when speech and sound may be rebuilt; or use verified independent tracks when particular sounds must be preserved.
 
-The agent creates a job JSON, inspects actual source timing, then runs:
+The agent creates a job JSON, inspects actual source timing, and runs the bundled [SeedAudio prompt optimizer](references/seedaudio-prompt-optimizer/SKILL.md) on a `prompt-draft` before every Audio 1.5 fullmix attempt. The optimizer handoff is required before the paid request. Then the agent runs:
 
 ```bash
 python3 scripts/seedance_vi.py plan --job /path/to/job.json --production

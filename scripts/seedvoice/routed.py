@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import shutil
 
-from . import api,media,quality,routing,acting
+from . import api,media,quality,routing,acting,sound_prompt
 from .config import UserError
 from .pipeline import write_json,fingerprint
 from .soundtrack import replacement_tracks,validate_coverage
@@ -64,33 +64,32 @@ def source_video_fullmix(p,source,source_url,info,decision):
         return pending(p,{'route':'needs_reference','reason':'Source video does not meet Audio 1.5 reference-video limits.'})
     if not any(stream.get('codec_type')=='audio' for stream in info['streams']):
         return pending(p,{'route':'needs_reference','reason':'Source-video fullmix needs the original audible video.'})
-    lines=[]
-    for s in p.job['speech']:
-        plan=s.get('acting',{})
-        acting.validate(plan,s['text'])
-        direction=[plan[k] for k in ('intent','style') if plan.get(k)]
-        if s.get('delivery'):direction.append(s['delivery'])
-        if plan.get('beats'):direction.append('beats: '+json.dumps(plan['beats'],ensure_ascii=False))
-        delivery='; '.join(direction)
-        language=s.get('language','vi')
-        language_name=s.get('language_name','Vietnamese' if language=='vi' else language)
-        lines.append(f'[{s["start"]:.2f}s:{s["end"]:.2f}s] {s["speaker_id"]} ({language_name}, {language}; {s.get("kind","dialogue")}; {delivery}): “{s["text"]}”')
-    brief=spec.get('scene_brief',{})
-    brief=brief if isinstance(brief,str) else json.dumps(brief,ensure_ascii=False)
-    prompt=(f'[General] Recreate one continuous {info["duration"]:.2f}s soundtrack matched to the original video. '
-            'The original video supplies the actors’ voices, timing and acting. Preserve each speaker’s original '
-            'resonance, rhythm and natural delivery while following the visible actions. '
-            'Speak each quoted line in its specified language, exactly once. Do not translate or add words. '
-            'The quoted words override any mispronunciation in the source video. '
-            'Do not read labels or timecodes.\n'
-            f'[Timeline] [0s:{info["duration"]:.2f}s] {brief} Keep ambience, music and event sounds '
-            'continuous under the voices and across cuts.\n'+'\n'.join(lines))
     correction=p.state.get('corrections',{}).get('source-video-fullmix')
-    if correction:prompt+='\n[Correction] '+correction
+    previous=p.state['operations'].get('source-video-fullmix',{})
+    attempt=previous.get('attempts',0)+1 if previous.get('status')=='retry_ready' else 1
+    saved=p.root/f'source-video-fullmix-{previous.get("attempts",0)}.request.json'
+    if previous.get('status')=='succeeded' and saved.is_file():
+        # Preserve a submitted request exactly on resume, including older runs.
+        prompt=next(item['text'] for item in json.loads(saved.read_text(encoding='utf-8'))['content']
+                    if item['type']=='text')
+    else:
+        draft=sound_prompt.optimization_draft(info['duration'],p.job['speech'],spec.get('scene_brief',{}),correction)
+        handoff=p.root/f'source-video-fullmix-{attempt}.prompt.json'
+        if not handoff.is_file():
+            raise UserError(f'Optimize the audio prompt first using the bundled skill, then save {handoff.name}; no Audio 1.5 call was made.')
+        prompt=sound_prompt.validate_optimization(json.loads(handoff.read_text(encoding='utf-8')),
+                                                   draft,p.job['speech'])
     content=[{'type':'text','text':prompt},
              {'type':'video_url','video_url':{'url':source_url or p.upload(source)},'role':p.config.audio_video_role or 'reference_video'}]
     payload={'model':p.config.audio_model,'content':content,
              'output_format':'wav','audio_config':{'sample_rate':48000}}
+    # A successful pre-upgrade run must resume with its exact submitted prompt.
+    # Explicit retry changes the operation to retry_ready and uses the new recipe.
+    if previous.get('status')=='succeeded':
+        if saved.is_file():
+            recorded=json.loads(saved.read_text(encoding='utf-8'))
+            if fingerprint(recorded)==previous.get('request_hash'):
+                payload=recorded
     response=p.call('source-video-fullmix','audio',payload)
     items=api.audio_items(response)
     if len(items)!=1:raise UserError('Source-video fullmix requires one combined audio output.')
